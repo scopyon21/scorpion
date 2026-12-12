@@ -4,7 +4,7 @@ Plataforma pessoal de estudos: trilhas, roadmaps, mapas mentais clicáveis,
 podcasts por trilha e documentos oficiais em PDF.
 
 ## Trilhas
-1. Segurança 90 dias — BRB / CompTIA Security+ SY0-801
+1. Segurança 90 dias — objetivo: Especialista em Infraestrutura de Segurança / CompTIA Security+ SY0-801
 2. SQL Studio
 3. Cloud Júnior
 4. Base Redes / Linux / Python
