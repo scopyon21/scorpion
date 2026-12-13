@@ -206,6 +206,20 @@ a.mat.translate small{color:var(--accent)}
 .playbtn{width:100%;background:#fff;color:#000;border:none;border-radius:99px;padding:15px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
 .playbtn:hover{background:#e8e8e8}
 .playbtn.playing{background:var(--panel3);color:#fff}
+.pod-direct{margin:10px 0 0!important;font-size:13.5px!important}
+.pod-direct a{color:var(--accent);font-weight:700}
+/* Lista de podcasts visível no topo — um toque e toca no player fixo */
+.podlist{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.podlist-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.podlist-head p{margin:6px 0 16px;color:var(--muted);line-height:1.55;font-size:15px}
+.podlist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.poditem{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);min-height:64px}
+.poditem:hover{background:var(--panel3);border-color:var(--line-strong)}
+.poditem.playing{border-color:var(--accent);background:var(--panel3)}
+.pod-ico{width:44px;height:44px;flex:none;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:800;font-size:16px}
+.poditem.playing .pod-ico{background:var(--accent);color:var(--accent-ink)}
+.poditem b{display:block;font-size:15px;line-height:1.3}
+.poditem small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.4}
 details{margin-top:8px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--muted)}
 details p{color:var(--body);font-size:15px;line-height:1.65;background:var(--panel);border-radius:12px;padding:14px}
@@ -355,6 +369,14 @@ footer{color:var(--faint);text-align:center;padding:14px 0 32px;font-size:14px;l
     </div>
   </section>
 
+  <section class="podlist" aria-label="Podcasts das trilhas">
+    <div class="podlist-head">
+      <h2>🎧 Podcasts das trilhas</h2>
+      <p>Os 6 episódios, um por trilha. Toque num episódio e ele toca no <b>player fixo aqui embaixo</b> — no celular e no computador. Rolando a página, ele não para.</p>
+    </div>
+    <div class="podlist-grid" id="podList"></div>
+  </section>
+
   <nav class="tabs" id="tabs" aria-label="Trilhas"></nav>
 
   <div class="focusbar" id="focusbar">
@@ -438,8 +460,8 @@ footer{color:var(--faint);text-align:center;padding:14px 0 32px;font-size:14px;l
     <button class="pnav" id="nextPod" aria-label="Podcast da próxima trilha">⏭</button>
     <div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="p-mid">
-      <div class="p-title" id="pTitle">Entre numa trilha e o podcast dela toca ↓</div>
-      <div class="p-sub" id="pSub">cada trilha tem seu áudio · trocar de trilha troca o podcast</div>
+      <div class="p-title" id="pTitle">Podcast 1 · Segurança em 90 dias</div>
+      <div class="p-sub" id="pSub">pronto — toque ▶ para ouvir · cada trilha tem seu episódio</div>
       <input class="seek" id="seek" type="range" min="0" max="100" value="0" aria-label="Posição do áudio">
     </div>
     <button class="speed" id="speedBtn" aria-label="Velocidade">1×</button>
@@ -1036,6 +1058,11 @@ tabs.innerHTML='<button class="tab on" data-view="all">Mapa completo</button>'+T
  return '<button class="tab" data-view="'+t.id+'">'+t.n+" · "+t.title.split("·")[0].trim()+'</button>'}).join("")+
  '<button class="tab" data-view="git">Git / GitHub Pages</button>';
 
+$("#podList").innerHTML=TRACKS.map(function(t){
+ return '<button class="poditem" data-pod="'+t.id+'" aria-label="Ouvir '+t.podTitle+'">'+
+ '<span class="pod-ico" aria-hidden="true">▶</span><span><b>'+t.podTitle+'</b>'+
+ '<small>Trilha '+t.n+' · '+t.title+'</small></span></button>'}).join("");
+
 map.innerHTML=TRACKS.map(function(t){
  return '<button class="mapcard'+(t.isNew?" new":"")+'" data-map="'+t.id+'" style="--c:'+t.color+'">'+
  '<div class="num">'+t.n+'</div><h3>'+t.title+'</h3><p>'+t.sub+'</p>'+
@@ -1076,6 +1103,7 @@ tracksEl.innerHTML=TRACKS.map(function(t){
   '<div><div class="pod"><h4>'+t.podTitle+'</h4>'+
    '<p>Este é o podcast <b>desta trilha</b>: ao entrar aqui ele toca no player fixo, e ao trocar de trilha o áudio troca junto. Rolando a página, não para. Terminar de ouvir vale +15 XP.</p>'+
    '<button class="playbtn" data-play="'+t.id+'">▶ Ouvir podcast da trilha</button>'+
+   '<p class="pod-direct"><a href="'+t.audio+'" target="_blank" rel="noopener">↗ Abrir o MP3 direto no navegador</a></p>'+
    '<details><summary>Transcrição do podcast</summary><p>'+t.transcript+'</p></details></div>'+
    domains+
    '<h3 class="sec" style="margin-top:22px">Materiais desta trilha</h3>'+matsNote+'<div class="mats">'+mats+'</div>'+
@@ -1116,32 +1144,60 @@ function setPlayUI(){
  document.querySelectorAll("[data-play]").forEach(function(b){
   var on=b.dataset.play===currentId&&playing;
   b.classList.toggle("playing",on);
-  b.textContent=on?"❚❚ Pausar podcast":(b.dataset.play===currentId?"▶ Continuar podcast":"▶ Ouvir podcast da trilha")});
+  b.textContent=on?"❚❚ Pausar podcast":(b.dataset.play===currentId&&audio.currentTime>0?"▶ Continuar podcast":"▶ Ouvir podcast da trilha")});
+ document.querySelectorAll("[data-pod]").forEach(function(b){
+  var on=b.dataset.pod===currentId&&playing;
+  b.classList.toggle("playing",on);
+  b.querySelector(".pod-ico").textContent=on?"❚❚":"▶"});
+}
+/* Na versão publicada em arquivo único, o MP3 vai embutido como
+   data:application/octet-stream — o navegador do computador recusa esse
+   tipo genérico como fonte de áudio e nada toca. Corrige para audio/mpeg. */
+function audioSrc(src){
+ return String(src).replace(/^data:(application\/octet-stream)?(;base64,)/i,"data:audio/mpeg$2");
 }
 function loadTrack(id){
  var t=TRACKS.filter(function(x){return x.id===id})[0];
- currentId=id;audio.src=t.audio;audio.playbackRate=speeds[si];
+ currentId=id;audio.src=audioSrc(t.audio);audio.playbackRate=speeds[si];
+ $("#seek").value=0;
  $("#pTitle").textContent=t.podTitle;
- $("#pSub").textContent="Trilha "+t.n+" · "+t.title+" · podcast desta trilha";
+ $("#pSub").textContent="Trilha "+t.n+" · "+t.title+" · toque ▶ para ouvir";
+}
+function tryPlay(){
+ var p=audio.play();
+ if(p&&p.catch)p.catch(function(){
+  setPlayUI();
+  $("#pSub").textContent="O navegador segurou o play automático — toque no ▶ para ouvir";
+ });
 }
 function playTrack(id){
  if(currentId!==id)loadTrack(id);
- if(audio.paused)audio.play();else audio.pause();
+ if(audio.paused)tryPlay();else audio.pause();
  setPlayUI();
 }
 /* Ao entrar numa trilha, toca o podcast dela; ao trocar, troca junto */
 function ensurePlaying(id){
  if(currentId!==id)loadTrack(id);
- if(audio.paused){var p=audio.play();if(p&&p.catch)p.catch(function(){})}
+ if(audio.paused)tryPlay();
  setPlayUI();
 }
 document.querySelectorAll("[data-play]").forEach(function(b){
  b.addEventListener("click",function(){playTrack(b.dataset.play)})});
+document.querySelectorAll("[data-pod]").forEach(function(b){
+ b.addEventListener("click",function(){playTrack(b.dataset.pod)})});
 $("#ppBtn").addEventListener("click",function(){
  if(!currentId){playTrack("seguranca");return}
- if(audio.paused)audio.play();else audio.pause();setPlayUI()});
+ if(audio.paused)tryPlay();else audio.pause();setPlayUI()});
 audio.addEventListener("play",setPlayUI);
 audio.addEventListener("pause",setPlayUI);
+audio.addEventListener("loadedmetadata",function(){
+ if(audio.paused&&!audio.currentTime)
+  $("#pSub").textContent=fmt(audio.duration)+" · pronto — toque ▶ para ouvir · rolando, não para"});
+audio.addEventListener("error",function(){
+ setPlayUI();
+ $("#pSub").textContent="Não consegui carregar este áudio — toque de novo no ▶";
+ toast("Áudio não carregou. Toque de novo no ▶ do player.");
+},true);
 audio.addEventListener("timeupdate",function(){
  if(audio.duration)$("#seek").value=audio.currentTime/audio.duration*100;
  $("#pSub").textContent=fmt(audio.currentTime)+" / "+fmt(audio.duration)+" · podcast da trilha atual · rolando, não para"});
@@ -1153,6 +1209,9 @@ var speeds=[1,1.25,1.5,2],si=0;
 $("#speedBtn").addEventListener("click",function(){
  si=(si+1)%speeds.length;audio.playbackRate=speeds[si];
  this.textContent=String(speeds[si]).replace(".",",")+"×"});
+/* Player já abre com o Podcast 1 carregado e pronto para tocar —
+   nada de player vazio esperando entrar numa trilha. */
+loadTrack("seguranca");setPlayUI();
 
 /* Navegação: foco numa trilha ou mapa completo — nunca toca no áudio */
 var focusId=null;
