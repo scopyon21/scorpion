@@ -383,6 +383,17 @@ footer .btn{margin-left:auto}
 .settings-row{display:flex;gap:10px;flex-wrap:wrap}
 .settings-row .btn{flex:1 1 180px}
 .settings-note{font-size:14px;font-weight:700;margin-top:12px!important}
+.backend-toggle{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.backend-panel{margin-top:14px;background:#0a0a0a;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.backend-panel[hidden]{display:none}
+.backend-panel h4{margin:0 0 8px;font-size:16px}
+.backend-panel p{font-size:14.5px}
+.backend-stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.backend-stats span{background:var(--panel2);border:1px solid var(--line2);border-radius:99px;padding:7px 14px;font-size:13.5px;font-weight:800;color:var(--muted)}
+.backend-stats b{color:#fff}
+.backend-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.backend-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+.backend-links .btn{flex:1 1 180px;text-align:center}
 .lang-banner{margin:16px 0 4px}
 .lang-banner[hidden]{display:none}
 .lang-banner-in{background:#0c1626;border:2px solid var(--blue);border-radius:18px;padding:18px;display:grid;gap:14px}
@@ -676,8 +687,7 @@ footer .btn{margin-left:auto}
   <div class="lib" id="lib"></div>
 
   <footer>
-    <span>✦ Hacking Joy · jornada Path to the Stars (Caminho pras Estrelas) · jogo separado da Hacking Class, a página de estudos — cada fase técnica linka para o material dela lá. Duas áreas lado a lado: ⚔ Estudos (24 fases técnicas) e EN Curso de inglês técnico (18 lições, CEFR: Básico A1–A2 → Intermediário B1–B2; Avançado C1–C2 fica para depois), cada uma com trilha e progresso próprios, em lab simulado.</span>
-    <button class="btn btn-ghost" id="btn-copy">Copiar meu progresso</button>
+    <span>✦ Hacking Joy · Path to the Stars · lab simulado</span>
   </footer>
   </section>
 
@@ -3519,7 +3529,6 @@ $("btn-continue-english").addEventListener("click",function(){showPage("english"
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){
   t.addEventListener("click",function(){showPage(t.getAttribute("data-page"));});
 });
-$("btn-copy").addEventListener("click",copyProgress);
 $("btn-copy-win").addEventListener("click",copyProgress);
 $("code").addEventListener("input",function(){updateGutter();renderObjectives();});
 $("code").addEventListener("scroll",function(){$("gutter").scrollTop=this.scrollTop;});
@@ -3711,6 +3720,7 @@ var i18nObserver=new MutationObserver(function(muts){
   });
 });
 i18nObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+var backendOpen=false;
 function renderSettings(){
   var en=game.lang==="en",box=$("settings-panel");if(!box)return;
   $("btn-settings").textContent=en?"Settings":"Configurações";
@@ -3723,10 +3733,35 @@ function renderSettings(){
     +'<button type="button" class="btn'+(en?" btn-ghost":"")+'" id="lang-pt" aria-pressed="'+(!en)+'">Português'+(en?"":" ✓")+"</button>"
     +'<button type="button" class="btn'+(en?"":" btn-ghost")+'" id="lang-en" aria-pressed="'+en+'"'+(game.langUnlocked?"":" disabled")+'>English'+(en?" ✓":(game.langUnlocked?"":" · B2"))+"</button>"
     +"</div>"
-    +(game.langUnlocked?"":'<p class="settings-note">English desbloqueia ao passar na prova de certificação B1 (fim da EN15, no EN Curso).</p>')+"</div>";
+    +(game.langUnlocked?"":'<p class="settings-note">English desbloqueia ao passar na prova de certificação B1 (fim da EN15, no EN Curso).</p>')
+    +'<div class="backend-toggle"><button type="button" class="btn btn-ghost" id="backend-toggle" aria-expanded="'+backendOpen+'" aria-controls="backend-panel">⚙ Backend</button></div>'
+    +'<div class="backend-panel" id="backend-panel"'+(backendOpen?"":" hidden")+">"
+    +"<h4>⚙ Backend</h4>"
+    +'<div class="backend-stats">'
+    +"<span>"+(en?"Level":"Nível")+" <b>"+levelFromXp(game.xp)+"</b></span>"
+    +"<span><b>"+game.xp+"</b> XP</span>"
+    +"<span>"+(en?"Studies":"Estudos")+" <b>"+mainDoneCount()+"/24</b></span>"
+    +"<span>EN <b>"+englishDoneCount()+"/18</b></span>"
+    +"</div>"
+    +"<p>"+(en
+      ?"Your progress lives <b>only in this open session</b> of the game: closing or reloading the page resets XP, phases and lessons. To keep it or send it, copy your progress below and paste it in the chat with Frank."
+      :"Seu progresso fica <b>só nesta sessão aberta</b> do jogo: fechar ou recarregar a página zera XP, fases e lições. Para guardar ou enviar, copie o progresso abaixo e cole no chat com o Frank.")+"</p>"
+    +'<div class="settings-row"><button type="button" class="btn" id="backend-copy">'+(en?"Copy my progress":"Copiar meu progresso")+"</button></div>"
+    +'<div class="backend-links">'
+    +'<a class="btn btn-ghost" href="https://scopyon21.github.io/scorpion/jogo.html" target="_blank" rel="noopener">'+(en?"Game site ↗":"Site do jogo ↗")+"</a>"
+    +'<a class="btn btn-ghost" href="https://github.com/scopyon21/scorpion" target="_blank" rel="noopener">'+(en?"GitHub repository ↗":"Repositório no GitHub ↗")+"</a>"
+    +'<a class="btn btn-ghost" href="https://scopyon21.github.io/scorpion/" target="_blank" rel="noopener">Hacking Class ↗</a>'
+    +"</div>"
+    +"</div></div>";
   $("lang-pt").addEventListener("click",function(){setLanguage("pt");});
   var enBtn=$("lang-en");
   if(enBtn&&game.langUnlocked)enBtn.addEventListener("click",function(){setLanguage("en");});
+  $("backend-toggle").addEventListener("click",function(){
+    backendOpen=!backendOpen;
+    this.setAttribute("aria-expanded",backendOpen);
+    $("backend-panel").hidden=!backendOpen;
+  });
+  $("backend-copy").addEventListener("click",copyProgress);
 }
 function setLanguage(lang){
   if(lang==="en"&&!game.langUnlocked){toast("English desbloqueia ao passar na certificação B1 e entrar no B2.");return;}
