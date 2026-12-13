@@ -1,6 +1,6 @@
-# Scorpion
+# Hacking Class
 
-Plataforma pessoal de estudos: trilhas, roadmaps, mapas mentais clicáveis,
+Plataforma pessoal de estudos Hacking Class: trilhas, roadmaps, mapas mentais clicáveis,
 podcasts por trilha e documentos oficiais em PDF.
 
 ## Trilhas
