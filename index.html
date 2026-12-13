@@ -172,6 +172,18 @@ h3.sec{font-size:16px;font-weight:800;margin:0 0 14px;letter-spacing:-.01em}
 .docbtn.doc:hover{background:#403a32}
 .docbtn:active{transform:scale(.98)}
 .docbtn small{font-size:11px;font-weight:800;opacity:.75}
+.docgroup{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.docbtn.translate{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.docbtn.translate:hover{background:rgba(255,178,36,.14)}
+.langnote{font-size:12px;font-weight:700;color:var(--good)}
+.tr-how{background:var(--panel3);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;color:var(--body);margin:0 0 12px}
+.tr-how b{color:var(--accent)}
+.matgroup{display:inline-flex;flex-wrap:wrap;gap:6px}
+a.mat.translate{border-color:var(--accent);color:var(--accent);background:transparent}
+a.mat.translate:hover{background:rgba(255,178,36,.14);border-color:var(--accent)}
+a.mat.translate small{color:var(--accent)}
+.tr-note{font-size:13.5px;color:var(--muted);line-height:1.55;margin:-14px 0 16px}
+.tr-note b{color:var(--accent)}
 /* Etapas */
 .road{list-style:none;margin:0;padding:0;position:relative}
 .road:before{content:"";position:absolute;left:21px;top:14px;bottom:14px;width:2px;background:var(--line-strong)}
@@ -319,7 +331,7 @@ footer{color:var(--faint);text-align:center;padding:14px 0 32px;font-size:14px;l
       </div>
     </div>
     <h1>Tudo que você estuda.<br><span class="hl">Um mapa só.</span></h1>
-    <p>Segurança, SQL, Cloud, <b>AWS</b>, base e DevOps — com roadmap, materiais, <b>documento oficial por tópico — PDF direto quando existir</b> no mapa mental e um podcast curto por trilha. Entre numa trilha e o player fixo toca <b>o podcast daquela trilha</b>; trocou de trilha, o áudio troca junto. Rolando a página, ele não para.</p>
+    <p>Segurança, SQL, Cloud, <b>AWS</b>, base e DevOps — com roadmap, materiais, <b>documento oficial por tópico — PDF direto quando existir</b> no mapa mental e um podcast curto por trilha. Entre numa trilha e o player fixo toca <b>o podcast daquela trilha</b>; trocou de trilha, o áudio troca junto. Rolando a página, ele não para. <b>Documentação em inglês?</b> Todo botão com selo <b>EN</b> tem ao lado o <b>🌐 Ler traduzido em português</b> — o original continua ali, você escolhe.</p>
     <div class="hero-chips">
       <button class="btn primary" id="toPractice">Hacking Class · Exercícios densos e desafios →</button>
       <button class="btn small" data-hero-view="aws">Trilha AWS</button>
@@ -400,7 +412,7 @@ footer{color:var(--faint);text-align:center;padding:14px 0 32px;font-size:14px;l
 <section id="pagePractice" class="practice hidden" aria-label="Hacking Class: exercícios densos e desafios">
   <button class="btn" id="toMain">← Voltar à página principal</button>
   <h1>Hacking Class.<br><span class="hl">Exercícios densos. Teoria + prática, sem atalho.</span></h1>
-  <p class="lead">Esta é a página 2 da <b>Hacking Class</b>. Para cada tópico: <b>tutorial guiado</b> passo a passo, <b>questão de múltipla escolha</b> e <b>questão padrão certificação</b> — o gabarito comentado só aparece depois que você acerta. Abaixo, os <b>6 desafios complexos de Linux</b>, só com pegadas e gabarito escondido. O podcast continua tocando aqui.</p>
+  <p class="lead">Esta é a página 2 da <b>Hacking Class</b>. Para cada tópico: <b>tutorial guiado</b> passo a passo, <b>questão de múltipla escolha</b> e <b>questão padrão certificação</b> — o gabarito comentado só aparece depois que você acerta. Abaixo, os <b>6 desafios complexos de Linux</b>, só com pegadas e gabarito escondido. O podcast continua tocando aqui. E toda <b>documentação em inglês (selo EN)</b> tem o botão <b>🌐 traduzir para português</b> ao lado.</p>
 
   <h2 class="sec2">1 · Escolha a trilha</h2>
   <p class="sub2">Um tópico por sessão. Tente antes de olhar qualquer gabarito.</p>
@@ -765,6 +777,43 @@ aws:[
  [["PDF oficial AWS · CloudWatch (pesado)","pdf","https://docs.aws.amazon.com/pdfs/AmazonCloudWatch/latest/monitoring/acw-ug.pdf"]],
  [["PDF oficial AWS · Security Best Practices","pdf","https://d1.awsstatic.com/whitepapers/aws-security-best-practices.pdf"],["Doc oficial AWS · responsabilidade compartilhada","doc","https://aws.amazon.com/pt/compliance/shared-responsibility-model/"]],
  [["PDF oficial AWS · guia da prova CLF-C02","pdf","https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf"]]]};
+/* Tradução: toda documentação em inglês ganha botão 🌐 ao lado do original.
+   docLang detecta o idioma pela URL (pt-br/pt_br/pt ou arquivo local = português).
+   Página em inglês abre traduzida via Google Tradutor (translate.goog);
+   PDF em inglês abre o Google Tradutor > Documentos, para enviar o arquivo
+   baixado e receber de volta traduzido, mantendo o layout. */
+function docLang(url){
+ if(!url||url.indexOf("assets/")===0)return "pt";
+ if(/(\/pt-br\/|\/pt_br\/|\/pt\/|learn\.microsoft\.com\/pt-br|aws\.amazon\.com\/pt\/|docs\.aws\.amazon\.com\/pt_br)/i.test(url))return "pt";
+ return "en";
+}
+function translateUrl(url,isPdf){
+ if(isPdf)return "https://translate.google.com/?sl=en&tl=pt&op=docs";
+ try{
+  var u=new URL(url);
+  var host=u.hostname.replace(/-/g,"--").replace(/\./g,"-");
+  var q=u.search?u.search+"&":"?";
+  return u.protocol+"//"+host+".translate.goog"+u.pathname+q+"_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt";
+ }catch(e){
+  return "https://translate.google.com/translate?sl=en&tl=pt&u="+encodeURIComponent(url);
+ }
+}
+function docButtonsHtml(docs){
+ return docs.map(function(d){
+  var lang=docLang(d[2]),isPdf=d[1]==="pdf";
+  var main='<a class="docbtn '+d[1]+'" href="'+d[2]+'" target="_blank" rel="noopener" hreflang="'+lang+'">'+
+   (isPdf?"📄 ":"🔗 ")+d[0]+' <small>'+(isPdf?"PDF":"DOC")+" · "+lang.toUpperCase()+' ↗</small></a>';
+  if(lang!=="en")return '<span class="docgroup">'+main+'<span class="langnote">já em português ✓</span></span>';
+  var label=isPdf?"🌐 Traduzir este PDF":"🌐 Ler traduzido em português";
+  var title=isPdf
+   ?"Abre o Google Tradutor (Documentos): baixe o PDF original e envie lá para receber traduzido"
+   :"Abre esta documentação traduzida automaticamente para português (Google Tradutor). O botão ao lado é o original em inglês.";
+  return '<span class="docgroup">'+main+
+   '<a class="docbtn translate" href="'+translateUrl(d[2],isPdf)+'" target="_blank" rel="noopener" title="'+title+'" aria-label="'+label+": "+d[0]+'">'+
+   label+' <small>PT ↗</small></a></span>';
+ }).join("");
+}
+var TR_HOW='<p class="tr-how">🌐 <b>Em inglês? Tem tradução.</b> Botão com selo <b>EN</b> é o original em inglês; o botão amarelo ao lado abre <b>traduzido para português</b> (Google Tradutor). Selo <b>PT</b> já é português. PDF em inglês: toque em <b>Traduzir este PDF</b>, baixe o original e envie no Google Tradutor &gt; Documentos — volta traduzido, mantendo o layout.</p>';
 /* Exercícios densos por tópico: [tutorial guiado[], questão, opções, certa, gabarito comentado,
    questão padrão certificação, opções, certa, gabarito comentado] — gabarito só aparece após acertar */
 var CERTLABEL={seguranca:"Padrão Security+ SY0-801",sql:"Padrão certificação SQL",cloud:"Padrão certificação Cloud/ITIL",
@@ -956,10 +1005,8 @@ document.addEventListener("click",function(e){
   var hasPdf=docs.some(function(d){return d[1]==="pdf"});
   var docsHtml=docs.length?'<div class="mm-docs"><b>📚 Documento oficial pra pesquisar este tópico</b>'+
    '<p>'+(hasPdf?"O botão branco abre direto o PDF oficial.":"Sem PDF oficial direto pra este tópico — o botão abre a documentação oficial.")+' Abre em nova aba; o podcast continua tocando aqui.</p>'+
-   '<div class="docbtns">'+docs.map(function(d){
-    return '<a class="docbtn '+d[1]+'" href="'+d[2]+'" target="_blank" rel="noopener">'+
-     (d[1]==="pdf"?"📄 ":"🔗 ")+d[0]+' <small>'+(d[1]==="pdf"?"PDF ↗":"DOC ↗")+'</small></a>'}).join("")+
-   '</div></div>':"";
+   TR_HOW+
+   '<div class="docbtns">'+docButtonsHtml(docs)+'</div></div>':"";
   art.innerHTML='<h4>'+tp[0]+'</h4><p>'+tp[1]+'</p><ul>'+
    tp[2].map(function(p){return "<li>"+p+"</li>"}).join("")+'</ul>'+
    '<div class="mm-action">Faça agora: '+tp[3]+'</div>'+docsHtml+
@@ -1002,8 +1049,16 @@ tracksEl.innerHTML=TRACKS.map(function(t){
   '<div class="step-main"><b>'+s[0]+'</b><p>'+s[1]+'</p><div class="meta">'+s[2]+' · +'+(s[3]||20)+' XP</div></div>'+
   '<button class="done-btn" aria-label="Marcar etapa como concluída">Concluir</button></li>'}).join("");
  var mats=t.mats.map(function(m){
-  return m[2]?'<a class="mat" href="'+m[2]+'" target="_blank" rel="noopener">'+m[0]+'<small>'+m[1]+' ↗</small></a>'
-             :'<span class="mat">'+m[0]+'<small>'+m[1]+'</small></span>'}).join("");
+  if(!m[2])return '<span class="mat">'+m[0]+'<small>'+m[1]+'</small></span>';
+  var lang=docLang(m[2]),isPdf=/\.pdf($|\?)/i.test(m[2]);
+  var main='<a class="mat" href="'+m[2]+'" target="_blank" rel="noopener" hreflang="'+lang+'">'+m[0]+'<small>'+m[1]+" · "+lang.toUpperCase()+' ↗</small></a>';
+  if(lang!=="en")return '<span class="matgroup">'+main+'</span>';
+  var label=isPdf?"🌐 Traduzir PDF":"🌐 Traduzir";
+  return '<span class="matgroup">'+main+
+   '<a class="mat translate" href="'+translateUrl(m[2],isPdf)+'" target="_blank" rel="noopener" aria-label="Traduzir para português: '+m[0]+'" title="Abre traduzido para português (Google Tradutor). O botão ao lado é o original em inglês.">'+
+   label+'<small>ler em português ↗</small></a></span>'}).join("");
+ var matsNote=t.mats.some(function(m){return m[2]&&docLang(m[2])==="en"})
+  ?'<p class="tr-note">🌐 Material com selo <b>EN</b> está em inglês — toque em <b>Traduzir</b> ao lado dele para ler em português. Selo <b>PT</b> já é português.</p>':"";
  var domains=t.domains?'<div class="domains"><h4>Os 4 domínios da prova CLF-C02 · onde focar</h4>'+
   t.domains.map(function(d){return '<div class="drow"><span>'+d[0]+'</span><span>'+d[1]+'%</span>'+
    '<div class="dbar"><div class="dfill" style="width:'+d[1]+'%"></div></div></div>'}).join("")+
@@ -1020,7 +1075,7 @@ tracksEl.innerHTML=TRACKS.map(function(t){
    '<button class="playbtn" data-play="'+t.id+'">▶ Ouvir podcast da trilha</button>'+
    '<details><summary>Transcrição do podcast</summary><p>'+t.transcript+'</p></details></div>'+
    domains+
-   '<h3 class="sec" style="margin-top:22px">Materiais desta trilha</h3><div class="mats">'+mats+'</div>'+
+   '<h3 class="sec" style="margin-top:22px">Materiais desta trilha</h3>'+matsNote+'<div class="mats">'+mats+'</div>'+
    '<div class="quiz" data-quiz="'+t.id+'"><h4>'+t.quiz.q+'</h4>'+opts+'<div class="feedback"></div></div>'+
   '</div></div></div></section>'}).join("");
 
@@ -1212,10 +1267,9 @@ document.addEventListener("click",function(e){
   tpBtn.classList.add("on");
   var docs=(DOCS[id]&&DOCS[id][i])||[];
   var docsHtml=docs.length?'<div class="mm-docs"><b>📚 Documento oficial pra pesquisar este tópico</b>'+
-   '<div class="docbtns" style="margin-top:10px">'+docs.map(function(d){
-    return '<a class="docbtn '+d[1]+'" href="'+d[2]+'" target="_blank" rel="noopener">'+
-     (d[1]==="pdf"?"📄 ":"🔗 ")+d[0]+' <small>'+(d[1]==="pdf"?"PDF ↗":"DOC ↗")+'</small></a>'}).join("")+
-   '</div></div>':"";
+   '<p style="margin-top:4px">Abre em nova aba; o podcast continua tocando aqui.</p>'+
+   TR_HOW+
+   '<div class="docbtns">'+docButtonsHtml(docs)+'</div></div>':"";
   art.innerHTML='<h4>'+tp[0]+'</h4><p>'+tp[1]+'</p><ul>'+
    tp[2].map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>'+
    '<div class="mm-action">Faça agora: '+tp[3]+'</div>'+renderExercises(id,i)+docsHtml;
